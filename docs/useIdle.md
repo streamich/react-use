@@ -28,3 +28,5 @@ useIdle(ms, initialState);
 
 - `ms` &mdash; time in milliseconds after which to consider use idle, defaults to `60e3` &mdash; one minute.
 - `initialState` &mdash; whether to consider user initially idle, defaults to false.
+
+Changing `ms` starts a new idle timer. Unmounting cancels both the timer and any pending activity callback.
