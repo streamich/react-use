@@ -46,6 +46,8 @@ const useIdle = (
 
     return () => {
       mounted = false;
+      onEvent.cancel();
+      clearTimeout(timeout);
 
       for (let i = 0; i < events.length; i++) {
         off(window, events[i], onEvent);
