@@ -1,4 +1,4 @@
-import { renderHook, RenderHookResult } from '@testing-library/react-hooks';
+import { act, renderHook, RenderHookResult } from '@testing-library/react-hooks';
 import { useThrottleFn } from '../src';
 
 describe('useThrottleFn', () => {
@@ -55,6 +55,30 @@ describe('useThrottleFn', () => {
       done();
     });
     jest.advanceTimersByTime(100);
+  });
+
+  it('uses the latest callback for a pending call without scheduling on callback changes', () => {
+    const first = jest.fn((value: number) => value);
+    const latest = jest.fn((value: number) => value * 10);
+    const hook = renderHook(({ fn, value }) => useThrottleFn(fn, 100, [value]), {
+      initialProps: { fn: first, value: 1 },
+    });
+
+    hook.rerender({ fn: first, value: 2 });
+    hook.rerender({ fn: latest, value: 2 });
+    act(() => {
+      jest.advanceTimersByTime(100);
+    });
+    expect(hook.result.current).toBe(20);
+    expect(first).toHaveBeenCalledTimes(1);
+    expect(latest).toHaveBeenCalledWith(2);
+
+    hook.rerender({ fn: first, value: 2 });
+    act(() => {
+      jest.advanceTimersByTime(100);
+    });
+    expect(first).toHaveBeenCalledTimes(1);
+    expect(latest).toHaveBeenCalledTimes(1);
   });
 
   it('should use the default ms value when missing', (done) => {

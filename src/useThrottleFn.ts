@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
+import useLatest from './useLatest';
 import useUnmount from './useUnmount';
 
 const useThrottleFn = <T, U extends any[]>(fn: (...args: U) => T, ms: number = 200, args: U) => {
   const [state, setState] = useState<T | null>(null);
   const timeout = useRef<ReturnType<typeof setTimeout>>();
+  const latestFn = useLatest(fn);
   const nextArgs = useRef<U>();
 
   useEffect(() => {
@@ -11,7 +13,7 @@ const useThrottleFn = <T, U extends any[]>(fn: (...args: U) => T, ms: number = 2
       setState(fn(...args));
       const timeoutCallback = () => {
         if (nextArgs.current) {
-          setState(fn(...nextArgs.current));
+          setState(latestFn.current(...nextArgs.current));
           nextArgs.current = undefined;
           timeout.current = setTimeout(timeoutCallback, ms);
         } else {

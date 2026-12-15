@@ -4,6 +4,8 @@ React hook that invokes a function and then delays subsequent function calls unt
 
 The third argument is the array of values that the throttle depends on, in the same manner as useEffect. The throttle timeout will start when one of the values changes.
 
+A pending call uses the latest function and arguments. Changing only the function does not schedule another call.
+
 ## Usage
 
 ```jsx
