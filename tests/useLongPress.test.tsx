@@ -1,4 +1,6 @@
+import { fireEvent, render } from '@testing-library/react';
 import { renderHook } from '@testing-library/react-hooks';
+import * as React from 'react';
 import useLongPress from '../src/useLongPress';
 
 const callback = jest.fn();
@@ -121,4 +123,18 @@ it('should not call provided callback if interrupted by onTouchEnd', () => {
   jest.advanceTimersByTime(20);
   expect(callback).toHaveBeenCalledTimes(0);
   expect(setTimeout).toHaveBeenCalledTimes(1);
+});
+
+it('clears the pending long press and touchend listener when a touch is cancelled', () => {
+  const Button = () => <button {...useLongPress(callback)}>Press</button>;
+  const { getByRole } = render(<Button />);
+  const button = getByRole('button');
+
+  fireEvent.touchStart(button);
+  jest.advanceTimersByTime(defaultDelay - 20);
+  fireEvent.touchCancel(button);
+  jest.advanceTimersByTime(20);
+
+  expect(callback).not.toHaveBeenCalled();
+  expect(fireEvent.touchEnd(button, { touches: [] })).toBe(true);
 });

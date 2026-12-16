@@ -52,6 +52,7 @@ const useLongPress = (
     onMouseUp: clear,
     onMouseLeave: clear,
     onTouchEnd: clear,
+    onTouchCancel: clear,
   } as const;
 };
 
