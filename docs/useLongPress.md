@@ -30,7 +30,8 @@ const {
   onTouchStart,
   onMouseUp,
   onMouseLeave,
-  onTouchEnd
+  onTouchEnd,
+  onTouchCancel
 } = useLongPress(
   callback: (e: TouchEvent | MouseEvent) => void,
   options?: {
