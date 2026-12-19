@@ -52,3 +52,6 @@ If `stateSet` changed, became shorter than before and `currentIndex` left in shr
 - **`setState(state: T)`**_`: void`_ &mdash; set the arbitrary state value that exists in `stateSet`. _In case new state does not exists in `stateSet` an Error will be thrown._
 - **`isFirst`**_`: boolean`_ &mdash; `true` if current state is the first one.
 - **`isLast`**_`: boolean`_ &mdash; `true` if current state is the last one.
+
+When the list becomes empty, `state` is `undefined` and `currentIndex` resets to `0`.
+When items return, the first item becomes the current state.
