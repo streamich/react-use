@@ -21,8 +21,9 @@ export default function useStateList<T>(stateSet: T[] = []): UseStateListReturn<
 
   // If new state list is shorter that before - switch to the last element
   useUpdateEffect(() => {
-    if (stateSet.length <= index.current) {
-      index.current = stateSet.length - 1;
+    const lastIndex = Math.max(0, stateSet.length - 1);
+    if (index.current > lastIndex) {
+      index.current = lastIndex;
       update();
     }
   }, [stateSet.length]);

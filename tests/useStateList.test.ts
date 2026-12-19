@@ -200,6 +200,36 @@ describe('useStateList', () => {
     });
   });
 
+  it.each([0, 2])('restores the first state after clearing at index %i', (index) => {
+    const hook = getHook();
+    act(() => hook.result.current.setStateAt(index));
+    hook.rerender({ states: [] });
+    expect(hook.result.current.state).toBeUndefined();
+
+    hook.rerender({ states: ['x', 'y'] });
+    expect(hook.result.current.currentIndex).toBe(0);
+    expect(hook.result.current.state).toBe('x');
+    expect(hook.result.current.isFirst).toBe(true);
+    expect(hook.result.current.isLast).toBe(false);
+
+    act(() => hook.result.current.prev());
+    expect(hook.result.current.state).toBe('y');
+    act(() => hook.result.current.next());
+    expect(hook.result.current.state).toBe('x');
+  });
+
+  it('supports repeated transitions between empty and single-item lists', () => {
+    const hook = getHook([]);
+    for (const value of ['a', 'b']) {
+      hook.rerender({ states: [value] });
+      expect(hook.result.current.state).toBe(value);
+      expect(hook.result.current.isFirst).toBe(true);
+      expect(hook.result.current.isLast).toBe(true);
+      hook.rerender({ states: [] });
+      expect(hook.result.current.state).toBeUndefined();
+    }
+  });
+
   describe('on state list shrink', () => {
     it('should set last element as state if index was beyond new last element', () => {
       const hook = getHook();
