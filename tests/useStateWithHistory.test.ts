@@ -70,6 +70,42 @@ describe('useStateWithHistory', () => {
     expect(hook.result.current[0][2].history).toEqual([1, 2, 3, 1]);
   });
 
+  it('should not append the initial state to a frozen input array', () => {
+    const input = [1, 2];
+    Object.freeze(input);
+    const hook = getHook<number, number>(3, 2, input);
+
+    expect(hook.result.current[0][2].history).toEqual([2, 3]);
+    expect(input).toEqual([1, 2]);
+  });
+
+  it('should keep updates local when two hooks share an initial history', () => {
+    const input = [1, 2];
+    const first = getHook<number, number>(2, 10, input);
+    const second = getHook<number, number>(2, 10, input);
+
+    act(() => first.result.current[0][1](3));
+
+    expect(first.result.current[0][2].history).toEqual([1, 2, 3]);
+    expect(second.result.current[0][2].history).toEqual([1, 2]);
+    expect(input).toEqual([1, 2]);
+  });
+
+  it('should preserve forward history when setting the current state after going back', () => {
+    const { result } = renderHook(() => useStateWithHistory<number, number>(1));
+
+    act(() => result.current[1](2));
+    act(() => result.current[2].back());
+    expect(result.current[0]).toBe(1);
+
+    act(() => result.current[1](1));
+    expect(result.current[2].history).toEqual([1, 2]);
+    expect(result.current[2].position).toBe(0);
+
+    act(() => result.current[2].forward());
+    expect(result.current[0]).toBe(2);
+  });
+
   it('should crop initial history in case it exceeds capacity', () => {
     const hook = getHook(10, 5, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     expect(hook.result.current[0][2].history).toEqual([6, 7, 8, 9, 10]);
