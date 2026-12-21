@@ -1,16 +1,16 @@
 import { MutableRefObject, useCallback, useRef, useState } from 'react';
 import useUpdateEffect from '../useUpdateEffect';
 
-type Dispatch<Action> = (action: Action) => void;
+export type Dispatch<Action = any> = (action: Action) => any;
 
-interface Store<Action, State> {
+export interface Store<Action, State> {
   getState: () => State;
   dispatch: Dispatch<Action>;
 }
 
-type Middleware<Action, State> = (
+export type Middleware<Action = any, State = any> = (
   store: Store<Action, State>
-) => (next: Dispatch<Action>) => (action: Action) => void;
+) => (next: Dispatch<Action>) => (action: Action) => any;
 
 function composeMiddleware<Action, State>(chain: Middleware<Action, State>[]) {
   return (context: Store<Action, State>, dispatch: Dispatch<Action>) => {
@@ -20,19 +20,19 @@ function composeMiddleware<Action, State>(chain: Middleware<Action, State>[]) {
   };
 }
 
-const createReducer = <Action, State>(...middlewares: Middleware<Action, State>[]) => {
-  const composedMiddleware = composeMiddleware<Action, State>(middlewares);
+const createReducer = <Action = any, State = any>(...middlewares: Middleware<any, any>[]) => {
+  const composedMiddleware = composeMiddleware<any, any>(middlewares);
 
-  return (
-    reducer: (state: State, action: Action) => State,
-    initialState: State,
-    initializer = (value: State) => value
-  ): [State, Dispatch<Action>] => {
+  return <A = Action, S = State>(
+    reducer: (state: S, action: A) => S,
+    initialState: S,
+    initializer = (value: S) => value
+  ): [S, Dispatch<A>] => {
     const ref = useRef(initializer(initialState));
     const [, setState] = useState(ref.current);
 
     const dispatch = useCallback(
-      (action) => {
+      (action: A) => {
         ref.current = reducer(ref.current, action);
         setState(ref.current);
         return action;
@@ -40,11 +40,11 @@ const createReducer = <Action, State>(...middlewares: Middleware<Action, State>[
       [reducer]
     );
 
-    const dispatchRef: MutableRefObject<Dispatch<Action>> = useRef(
+    const dispatchRef: MutableRefObject<Dispatch<A>> = useRef(
       composedMiddleware(
         {
           getState: () => ref.current,
-          dispatch: (...args: [Action]) => dispatchRef.current(...args),
+          dispatch: (...args: [A]) => dispatchRef.current(...args),
         },
         dispatch
       )
@@ -54,7 +54,7 @@ const createReducer = <Action, State>(...middlewares: Middleware<Action, State>[
       dispatchRef.current = composedMiddleware(
         {
           getState: () => ref.current,
-          dispatch: (...args: [Action]) => dispatchRef.current(...args),
+          dispatch: (...args: [A]) => dispatchRef.current(...args),
         },
         dispatch
       );
