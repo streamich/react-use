@@ -7,6 +7,8 @@ We can ensure that actions object and actions itself will not mutate or change b
 
 **Note:** `remove` action is deprecated and actually is a copy of `removeAt` action. Within closest updates it will gain different functionality.
 
+You can pass an initializer function to create the list on mount. Each call to `reset()` runs the original initializer again, even if a later render supplied a different function.
+
 ## Usage
 
 ```jsx

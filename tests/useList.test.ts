@@ -1,5 +1,7 @@
 import { act, renderHook } from '@testing-library/react-hooks';
-import { useRef } from 'react';
+import { act as domAct, renderHook as renderDomHook } from '@testing-library/react-hooks/dom';
+import { StrictMode, useRef } from 'react';
+import { isBrowser } from '../src/misc/util';
 import useList, { ListActions } from '../src/useList';
 
 describe('useList', () => {
@@ -53,6 +55,79 @@ describe('useList', () => {
 
   it('should default with empty array', () => {
     expect(getHook().result.current[1][0]).toEqual([]);
+  });
+
+  it('should evaluate the original initializer only on mount and reset', () => {
+    const initial = jest.fn(() => [1]);
+    const replacement = jest.fn(() => [9]);
+    const { result, rerender } = renderHook((init) => useList<number>(init), {
+      initialProps: initial,
+    });
+    const [list, actions] = result.current;
+    expect(list).toEqual([1]);
+    expect(initial).toHaveBeenCalledTimes(1);
+
+    rerender();
+    expect(result.current[0]).toBe(list);
+    expect(initial).toHaveBeenCalledTimes(1);
+
+    act(() => actions.push(2));
+    expect(result.current[0]).toEqual([1, 2]);
+    expect(initial).toHaveBeenCalledTimes(1);
+
+    rerender(replacement);
+    expect(result.current[0]).toEqual([1, 2]);
+    expect(result.current[1]).toBe(actions);
+    expect(replacement).not.toHaveBeenCalled();
+
+    act(() => actions.reset());
+    expect(result.current[0]).toEqual([1]);
+    expect(result.current[1]).toBe(actions);
+    expect(initial).toHaveBeenCalledTimes(2);
+    expect(replacement).not.toHaveBeenCalled();
+  });
+
+  it('should keep an empty list initialized across renders', () => {
+    const initial = jest.fn((): number[] => []);
+    const { result, rerender } = renderHook(() => useList(initial));
+    const [list, actions] = result.current;
+    rerender();
+    expect(result.current[0]).toBe(list);
+    act(() => actions.push(1));
+    expect(result.current[0]).toEqual([1]);
+    act(() => actions.clear());
+    expect(result.current[0]).toEqual([]);
+    expect(initial).toHaveBeenCalledTimes(1);
+    act(() => actions.reset());
+    expect(initial).toHaveBeenCalledTimes(2);
+    expect(result.current[0]).toEqual([]);
+  });
+
+  it('should distinguish StrictMode updates from a fresh mount', () => {
+    const initial = jest.fn(() => [1]);
+    const render = isBrowser ? renderDomHook : renderHook;
+    const strictAct = isBrowser ? domAct : act;
+    const mount = () => render(() => useList(initial), { wrapper: StrictMode });
+    const { result, rerender, unmount } = mount();
+    const actions = result.current[1];
+    const mounted = initial.mock.calls.length;
+    expect(mounted).toBeGreaterThan(0);
+    rerender();
+    expect(initial.mock.calls.length - mounted).toBe(0);
+    strictAct(() => actions.push(2));
+    expect(result.current[0]).toEqual([1, 2]);
+    expect(initial.mock.calls.length - mounted).toBe(0);
+    strictAct(() => actions.reset());
+    expect(initial.mock.calls.length - mounted).toBe(1);
+    expect(result.current[0]).toEqual([1]);
+    expect(result.current[1]).toBe(actions);
+
+    unmount();
+    const beforeRemount = initial.mock.calls.length;
+    const next = mount();
+    expect(initial.mock.calls.length).toBeGreaterThan(beforeRemount);
+    expect(next.result.current[0]).toEqual([1]);
+    expect(next.result.current[1]).not.toBe(actions);
   });
 
   describe('set()', () => {

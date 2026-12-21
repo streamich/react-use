@@ -63,7 +63,11 @@ export interface ListActions<T> {
 }
 
 function useList<T>(initialList: IHookStateInitAction<T[]> = []): [T[], ListActions<T>] {
-  const list = useRef(resolveHookState(initialList));
+  const list = useRef<T[]>();
+  if (list.current === undefined) {
+    list.current = resolveHookState(initialList);
+  }
+
   const update = useUpdate();
 
   const actions = useMemo<ListActions<T>>(() => {
@@ -102,13 +106,13 @@ function useList<T>(initialList: IHookStateInitAction<T[]> = []): [T[], ListActi
       },
 
       updateFirst: (predicate: (a: T, b: T) => boolean, newItem: T) => {
-        const index = list.current.findIndex((item) => predicate(item, newItem));
+        const index = list.current!.findIndex((item) => predicate(item, newItem));
 
         index >= 0 && actions.updateAt(index, newItem);
       },
 
       upsert: (predicate: (a: T, b: T) => boolean, newItem: T) => {
-        const index = list.current.findIndex((item) => predicate(item, newItem));
+        const index = list.current!.findIndex((item) => predicate(item, newItem));
 
         index >= 0 ? actions.updateAt(index, newItem) : actions.push(newItem);
       },
