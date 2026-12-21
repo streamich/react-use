@@ -5,17 +5,21 @@ import { IHookStateInitAction, IHookStateSetAction, resolveHookState } from './m
 export default function useGetSet<S>(
   initialState: IHookStateInitAction<S>
 ): [get: () => S, set: Dispatch<IHookStateSetAction<S>>] {
-  const state = useRef(resolveHookState(initialState));
+  const ref = useRef<{ value: S }>();
+  if (ref.current === undefined) {
+    ref.current = { value: resolveHookState(initialState) };
+  }
+  const state = ref.current;
   const update = useUpdate();
 
   return useMemo(
     () => [
-      () => state.current as S,
+      () => state.value,
       (newState: IHookStateSetAction<S>) => {
-        state.current = resolveHookState(newState, state.current);
+        state.value = resolveHookState(newState, state.value);
         update();
       },
     ],
-    []
+    [state, update]
   );
 }
