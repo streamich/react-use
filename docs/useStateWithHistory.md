@@ -10,15 +10,14 @@ Stores defined amount of previous state values and provides handles to travel th
 const [state, setState, stateHistory] = useStateWithHistory<S = undefined>(
   initialState?: S | (()=>S),
   capacity?: number = 10,
-  initialHistory?: S
+  initialHistory?: S[]
 );
 ```
 
 - **`state`**, **`setState`** and **`initialState`** are exactly the same with native React's `useState` hook;
 - **`capacity`** - amount of history entries held by storage;
-- **`initialHistory`** - if defined it will be used as initial history value, otherwise history will equal `[ initialState ]`.  
-Initial state will not be pushed to initial history.  
-If entries amount is greater than `capacity` parameter it won't be modified on init but will be trimmed on the next call to `setState`;
+- **`initialHistory`** - the hook makes a shallow copy of the array on mount. It leaves the original array unchanged but shares references to its objects.
+  The hook appends `initialState` if needed and keeps the last `capacity` entries. Without an initial history, it starts with `[initialState]`;
 - **`stateHistory`** - an object containing history state:
     - **`history`**_`: S[]`_ - an array holding history entries. _It will have the same ref all the time so be careful with that one!_;
     - **`position`**_`: number`_ - current position _index_ in history;

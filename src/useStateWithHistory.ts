@@ -31,11 +31,15 @@ export function useStateWithHistory<S, I extends S>(
 
   const isFirstMount = useFirstMountState();
   const [state, innerSetState] = useState<S>(initialState as S);
-  const history = useRef<S[]>((initialHistory ?? []) as S[]);
+  const history = useRef<S[]>([]);
   const historyPosition = useRef(0);
 
   // do the states manipulation only on first mount, no sense to load re-renders with useless calculations
   if (isFirstMount) {
+    if (initialHistory) {
+      history.current = initialHistory.slice();
+    }
+
     if (history.current.length) {
       // if last element of history !== initial - push initial to history
       if (history.current[history.current.length - 1] !== initialState) {
