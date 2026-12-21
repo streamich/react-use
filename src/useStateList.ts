@@ -54,7 +54,10 @@ export default function useStateList<T>(stateSet: T[] = []): UseStateListReturn<
         // do nothing on unmounted component
         if (!isMounted()) return;
 
-        const newIndex = stateSet.length ? stateSet.indexOf(state) : -1;
+        // indexOf cannot find NaN, even when it is present in the list.
+        const newIndex = Number.isNaN(state)
+          ? stateSet.findIndex(Number.isNaN)
+          : stateSet.indexOf(state);
 
         if (newIndex === -1) {
           throw new Error(`State '${state}' is not a valid state (does not exist in state list)`);

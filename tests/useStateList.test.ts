@@ -41,6 +41,21 @@ describe('useStateList', () => {
   });
 
   describe('setState()', () => {
+    it('should select the first NaN in the list', () => {
+      const hook = getHook([1, NaN, NaN]);
+
+      act(() => hook.result.current.setState(NaN));
+
+      expect(hook.result.current.state).toBeNaN();
+      expect(hook.result.current.currentIndex).toBe(1);
+    });
+
+    it('should throw when NaN is missing from the list', () => {
+      const hook = getHook([1, 2, 3]);
+
+      expect(() => hook.result.current.setState(NaN)).toThrow();
+    });
+
     it('should set state value if it exists in states list', () => {
       const hook = getHook();
 
