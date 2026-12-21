@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react-hooks';
 import logger from 'redux-logger';
 import thunk from 'redux-thunk';
-import createReducer from '../src/factory/createReducer';
+import createReducer, { Middleware } from '../src/factory/createReducer';
 
 it('should init reducer hook function', () => {
   const useSomeReducer = createReducer();
@@ -108,5 +108,49 @@ describe('when using created reducer hook', () => {
     });
 
     expect(result.current[0]).toEqual({ count: 1 });
+  });
+
+  it('should support typed Redux-style middleware and return dispatched action', () => {
+    type CounterState = { count: number };
+    type CounterAction = { type: 'increment' } | { type: 'add'; amount: number };
+
+    interface ReduxLikeDispatch<A = { type: string }> {
+      <T extends A>(action: T): T;
+    }
+
+    const passthroughMiddleware =
+      (api: { dispatch: ReduxLikeDispatch<CounterAction>; getState: () => CounterState }) =>
+      (next: ReduxLikeDispatch<CounterAction>) =>
+      (action: CounterAction) => {
+        expect(typeof api.getState().count).toBe('number');
+        return next(action);
+      };
+
+    const customTypedMiddleware: Middleware<CounterAction, CounterState> =
+      () => (next) => (action) =>
+        next(action);
+
+    const typedReducer = (state: CounterState, action: CounterAction): CounterState => {
+      switch (action.type) {
+        case 'increment':
+          return { count: state.count + 1 };
+        case 'add':
+          return { count: state.count + action.amount };
+      }
+    };
+
+    const useTypedReducer = createReducer<CounterAction, CounterState>(
+      passthroughMiddleware,
+      customTypedMiddleware
+    );
+    const { result } = renderHook(() => useTypedReducer(typedReducer, { count: 0 }));
+
+    let returnedAction: CounterAction | undefined;
+    act(() => {
+      returnedAction = result.current[1]({ type: 'add', amount: 3 });
+    });
+
+    expect(returnedAction).toEqual({ type: 'add', amount: 3 });
+    expect(result.current[0]).toEqual({ count: 3 });
   });
 });
