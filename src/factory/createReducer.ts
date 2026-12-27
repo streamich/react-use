@@ -20,7 +20,21 @@ function composeMiddleware<Action, State>(chain: Middleware<Action, State>[]) {
   };
 }
 
-const createReducer = <Action = any, State = any>(...middlewares: Middleware<any, any>[]) => {
+function createReducer(
+  ...middlewares: Middleware<any, any>[]
+): <Action = any, State = any>(
+  reducer: (state: State, action: Action) => State,
+  initialState: State,
+  initializer?: (value: State) => State
+) => [State, Dispatch<Action>];
+function createReducer<Action = any, State = any>(
+  ...middlewares: Middleware<any, any>[]
+): (
+  reducer: (state: State, action: Action) => State,
+  initialState: State,
+  initializer?: (value: State) => State
+) => [State, Dispatch<Action>];
+function createReducer<Action = any, State = any>(...middlewares: Middleware<any, any>[]) {
   const composedMiddleware = composeMiddleware<any, any>(middlewares);
 
   return <A = Action, S = State>(
@@ -62,6 +76,6 @@ const createReducer = <Action = any, State = any>(...middlewares: Middleware<any
 
     return [ref.current, dispatchRef.current];
   };
-};
+}
 
 export default createReducer;

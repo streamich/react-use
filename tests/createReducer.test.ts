@@ -153,4 +153,18 @@ describe('when using created reducer hook', () => {
     expect(returnedAction).toEqual({ type: 'add', amount: 3 });
     expect(result.current[0]).toEqual({ count: 3 });
   });
+
+  it('should enforce explicit Action and State types on the returned hook', () => {
+    type CounterAction = { type: 'inc' };
+    const numberMiddleware: Middleware<CounterAction, number> = () => (next) => (action) =>
+      next(action);
+    const useCounter = createReducer<CounterAction, number>(numberMiddleware);
+
+    const { result } = renderHook(() =>
+      // @ts-expect-error reducer state and action types must match <CounterAction, number>
+      useCounter((state: string, action: { type: 'reset' }) => state + action.type, '')
+    );
+
+    expect(result.current[0]).toBe('');
+  });
 });
