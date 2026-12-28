@@ -1,7 +1,14 @@
 # `useQueue`
 
-React state hook implements simple FIFO queue.
+React state hook that manages a first-in, first-out (FIFO) queue.
 
+`remove()` returns the oldest item, or `undefined` when the queue is empty.
+Calls to `add()` and `remove()` take effect in call order, even when React
+batches the updates. The `first`, `last`, and `size` values reflect the
+current render. They change when React commits the corresponding updates.
+
+For example, given `const { remove } = useQueue(['a', 'b'])`, calling
+`remove()` twice in the same event handler returns `'a'` and then `'b'`.
 
 ## Usage
 

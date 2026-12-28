@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 export interface QueueMethods<T> {
   add: (item: T) => void;
@@ -10,17 +10,24 @@ export interface QueueMethods<T> {
 
 const useQueue = <T>(initialValue: T[] = []): QueueMethods<T> => {
   const [state, set] = useState(initialValue);
+  // The queue after the latest call. `state` only changes with the next render,
+  // and React usually runs a state updater after `remove()` has returned.
+  const latest = useRef(state);
+
+  const update = (change: (queue: T[]) => T[]) => {
+    latest.current = change(latest.current);
+    // `set(latest.current)` would show the changes of a pending transition too early.
+    set(change);
+  };
+
   return {
     add: (value) => {
-      set((queue) => [...queue, value]);
+      update((queue) => [...queue, value]);
     },
     remove: () => {
-      let result;
-      set(([first, ...rest]) => {
-        result = first;
-        return rest;
-      });
-      return result;
+      const removed = latest.current[0];
+      update((queue) => queue.slice(1));
+      return removed;
     },
     get first() {
       return state[0];
