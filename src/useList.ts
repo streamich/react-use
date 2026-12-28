@@ -63,7 +63,11 @@ export interface ListActions<T> {
 }
 
 function useList<T>(initialList: IHookStateInitAction<T[]> = []): [T[], ListActions<T>] {
-  const list = useRef(resolveHookState(initialList));
+  const ref = useRef<{ current: T[] }>();
+  if (ref.current === undefined) {
+    ref.current = { current: resolveHookState(initialList) };
+  }
+  const list = ref.current;
   const update = useUpdate();
 
   const actions = useMemo<ListActions<T>>(() => {
