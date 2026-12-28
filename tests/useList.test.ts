@@ -103,6 +103,14 @@ describe('useList', () => {
     expect(result.current[0]).toEqual([]);
   });
 
+  it('should not bring the initial list back after set(undefined)', () => {
+    const { result, rerender } = renderHook(() => useList([1, 2, 3]));
+    act(() => result.current[1].set(undefined as any));
+    expect(result.current[0]).toBeUndefined();
+    rerender();
+    expect(result.current[0]).toBeUndefined();
+  });
+
   it('should distinguish StrictMode updates from a fresh mount', () => {
     const initial = jest.fn(() => [1]);
     const render = isBrowser ? renderDomHook : renderHook;
