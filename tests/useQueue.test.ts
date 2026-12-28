@@ -43,6 +43,20 @@ it('returns removed items in order within a single batch', () => {
   expect(result.current.size).toBe(1);
 });
 
+it('returns the removed item for each separate update', () => {
+  const { result } = renderHook(() => useQueue(['a', 'b', 'c']));
+  const removed: string[] = [];
+
+  for (let i = 0; i < 3; i++) {
+    act(() => {
+      removed.push(result.current.remove());
+    });
+  }
+
+  expect(removed).toEqual(['a', 'b', 'c']);
+  expect(result.current.size).toBe(0);
+});
+
 it('uses the current queue in retained methods without mutating the initial list', () => {
   const initial = [1];
   const { result } = setUp(initial);
@@ -161,6 +175,17 @@ it('keeps snapshots stable while appending and consuming multiple batches', () =
   expect(removed).toEqual(Array.from({ length: 65 }, (_, index) => index));
   expect([snapshot.first, snapshot.last, snapshot.size]).toEqual([0, 32, 33]);
   expect([result.current.first, result.current.last, result.current.size]).toEqual([65, 65, 1]);
+});
+
+it('picks up changes made to the initial array before the first update', () => {
+  const initial = ['a', 'b'];
+  const { result } = setUp(initial);
+  initial.pop();
+  act(() => result.current.add('c'));
+  expect([result.current.first, result.current.last, result.current.size]).toEqual(['a', 'c', 2]);
+  act(() => {
+    expect([result.current.remove(), result.current.remove()]).toEqual(['a', 'c']);
+  });
 });
 
 it('detaches the remaining items after removing from the initial queue', () => {
