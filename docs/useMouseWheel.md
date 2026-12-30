@@ -1,5 +1,5 @@
 # `useMouseWheel` 
-React Hook to get deltaY of mouse scrolled in window. 
+Returns the sum of the `deltaY` values from wheel events on the window since the hook mounted.
 
 ## Usage
 
