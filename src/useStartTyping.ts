@@ -20,8 +20,8 @@ const isFocusedElementEditable = () => {
       return true;
   }
 
-  // Check if any other focused element id editable.
-  return activeElement.hasAttribute('contenteditable');
+  // Ask the browser whether the focused element is editable, including inherited settings.
+  return activeElement instanceof HTMLElement && activeElement.isContentEditable;
 };
 
 const isTypedCharGood = ({ keyCode, metaKey, ctrlKey, altKey }: KeyboardEvent) => {
